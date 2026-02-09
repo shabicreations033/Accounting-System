@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="/style.css">
+    <title><%= locals.type || 'Unadjusted' %> Trial Balance</title>
+</head>
+<body>
+    <%- include('partials/header') %>
+    <div class="container">
+        <div class="paper-sheet">
+            <h2 class="text-center">
+                <%= (locals.type === 'Adjusted') ? '8. Adjusted Trial Balance' : '6. Trial Balance (Unadjusted)' %>
+            </h2>
+            <p class="text-center">As of <%= new Date().toLocaleDateString() %></p>
+            
+            <table class="accounting-table" style="margin-top: 20px;">
+                <thead>
+                    <tr>
+                        <th>Sr. No</th>
+                        <th>Account Names</th>
+                        <th>L.F</th>
+                        <th>Debit (Rs.)</th>
+                        <th>Credit (Rs.)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% let tD=0, tC=0, sr=1; %>
+                    <% accounts.forEach(a => { 
+                        // Logic: positive rawBalance is Debit, negative is Credit
+                        let isDebit = a.rawBalance >= 0;
+                        let val = Math.abs(a.rawBalance);
+                        
+                        // Hide accounts with a zero balance
+                        if(val > 0.01) {
+                            if(isDebit) tD += val; else tC += val;
+                    %>
+                    <tr>
+                        <td class="text-center"><%= sr++ %></td>
+                        <td><%= a.name %></td>
+                        <td class="text-center"><%= 100 + sr %></td>
+                        <td class="text-right">
+                            <%= isDebit ? val.toLocaleString('en-PK', {minimumFractionDigits: 2}) : '' %>
+                        </td>
+                        <td class="text-right">
+                            <%= !isDebit ? val.toLocaleString('en-PK', {minimumFractionDigits: 2}) : '' %>
+                        </td>
+                    </tr>
+                    <% } }) %>
+                    <tr style="font-weight: bold; background: #eee; border-top: 3px double black;">
+                        <td></td>
+                        <td class="text-center">TOTAL</td>
+                        <td></td>
+                        <td class="text-right" style="border-bottom: 4px double black;">
+                            <%= tD.toLocaleString('en-PK', {minimumFractionDigits: 2}) %>
+                        </td>
+                        <td class="text-right" style="border-bottom: 4px double black;">
+                            <%= tC.toLocaleString('en-PK', {minimumFractionDigits: 2}) %>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

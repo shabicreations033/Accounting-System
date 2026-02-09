@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="/style.css">
+    <title>Ledger</title>
+</head>
+<body>
+    <%- include('partials/header') %>
+    <div class="container">
+        <h2 class="text-center">LEDGER ACCOUNTS</h2>
+
+        <% if(accounts.length === 0) { %>
+            <div class="paper-sheet" style="text-align: center; color: #777;">
+                <h3>No transactions found for active accounts.</h3>
+                <p>Go to the <a href="/journal" style="color: blue;">Journal</a> to add entries.</p>
+            </div>
+        <% } %>
+        
+        <% accounts.forEach(acc => { %>
+            <div class="paper-sheet" style="min-height: auto; margin-bottom: 40px;">
+                
+                <!-- Account Header -->
+                <div class="ledger-header">
+                    <span>Dr.</span>
+                    <span style="text-transform: uppercase; text-decoration: underline;"><%= acc.name %> Account</span>
+                    <span>Cr.</span>
+                </div>
+
+                <!-- PREPARE DATA -->
+                <% 
+                    let drEntries = [];
+                    let crEntries = [];
+
+                    journals.forEach(j => {
+                        const myEntry = j.entries.find(e => e.accountName === acc.name);
+
+                        if(myEntry) {
+                            // Find Contra Account logic
+                            let desc = "";
+                            if (myEntry.debit > 0) {
+                                desc = "To " + j.entries.filter(e => e.credit > 0).map(e => e.accountName).join(" & ");
+                            } else {
+                                desc = "By " + j.entries.filter(e => e.debit > 0).map(e => e.accountName).join(" & ");
+                            }
+
+                            let item = { 
+                                date: new Date(j.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }),
+                                desc: desc, 
+                                amount: myEntry.debit > 0 ? myEntry.debit : myEntry.credit,
+                                isAdjusting: j.isAdjusting 
+                            };
+
+                            if(myEntry.debit > 0) drEntries.push(item);
+                            else crEntries.push(item);
+                        }
+                    });
+
+                    const maxRows = Math.max(drEntries.length, crEntries.length, 1);
+                    
+                    const totalDr = drEntries.reduce((s, i) => s + i.amount, 0);
+                    const totalCr = crEntries.reduce((s, i) => s + i.amount, 0);
+                    
+                    let balCD_Dr = 0;
+                    let balCD_Cr = 0;
+                    if (totalDr > totalCr) balCD_Cr = totalDr - totalCr;
+                    else balCD_Dr = totalCr - totalDr;
+                    
+                    const finalTotal = Math.max(totalDr, totalCr);
+                %>
+
+                <table class="accounting-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 10%;">Date</th>
+                            <th style="width: 30%;">Particulars</th>
+                            <th style="width: 10%;">Amt</th>
+                            <th style="width: 10%;">Date</th>
+                            <th style="width: 30%;">Particulars</th>
+                            <th style="width: 10%;">Amt</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% for(let i=0; i<maxRows; i++) { %>
+                            <tr>
+                                <!-- DEBIT SIDE -->
+                                <% if(drEntries[i]) { 
+                                    // FIX: Calculate class here to prevent IDE errors
+                                    const rowClass = drEntries[i].isAdjusting ? 'adjusting-row' : ''; 
+                                %>
+                                    <td class="text-center <%= rowClass %>"><%= drEntries[i].date %></td>
+                                    <td class="<%= rowClass %>"><%= drEntries[i].desc %></td>
+                                    <td class="text-right <%= rowClass %>"><%= drEntries[i].amount.toLocaleString() %></td>
+                                <% } else { %>
+                                    <td></td><td></td><td></td>
+                                <% } %>
+
+                                <!-- CREDIT SIDE -->
+                                <% if(crEntries[i]) { 
+                                    // FIX: Calculate class here to prevent IDE errors
+                                    const rowClass = crEntries[i].isAdjusting ? 'adjusting-row' : ''; 
+                                %>
+                                    <td class="text-center <%= rowClass %>"><%= crEntries[i].date %></td>
+                                    <td class="<%= rowClass %>"><%= crEntries[i].desc %></td>
+                                    <td class="text-right <%= rowClass %>"><%= crEntries[i].amount.toLocaleString() %></td>
+                                <% } else { %>
+                                    <td></td><td></td><td></td>
+                                <% } %>
+                            </tr>
+                        <% } %>
+
+                        <!-- Balance c/d -->
+                        <tr style="color: #555;">
+                            <td></td>
+                            <td style="font-style: italic;"><%= balCD_Dr > 0 ? "To Balance c/d" : "" %></td>
+                            <td class="text-right"><%= balCD_Dr > 0 ? balCD_Dr.toLocaleString() : "" %></td>
+                            
+                            <td></td>
+                            <td style="font-style: italic;"><%= balCD_Cr > 0 ? "By Balance c/d" : "" %></td>
+                            <td class="text-right"><%= balCD_Cr > 0 ? balCD_Cr.toLocaleString() : "" %></td>
+                        </tr>
+
+                        <!-- Totals -->
+                        <tr style="font-weight: bold; background-color: #f0f0f0; border-top: 2px solid black; border-bottom: 4px double black;">
+                            <td colspan="2" class="text-right">Total</td>
+                            <td class="text-right"><%= finalTotal.toLocaleString() %></td>
+                            
+                            <td colspan="2" class="text-right">Total</td>
+                            <td class="text-right"><%= finalTotal.toLocaleString() %></td>
+                        </tr>
+                         
+                         <!-- Balance b/d -->
+                         <tr style="color: #333;">
+                             <td></td>
+                             <td style="font-style: italic;"><%= balCD_Cr > 0 ? "To Balance b/d" : "" %></td>
+                             <td class="text-right"><%= balCD_Cr > 0 ? balCD_Cr.toLocaleString() : "" %></td>
+                             
+                             <td></td>
+                             <td style="font-style: italic;"><%= balCD_Dr > 0 ? "By Balance b/d" : "" %></td>
+                             <td class="text-right"><%= balCD_Dr > 0 ? balCD_Dr.toLocaleString() : "" %></td>
+                         </tr>
+                    </tbody>
+                </table>
+            </div>
+        <% }) %>
+    </div>
+</body>
+</html>

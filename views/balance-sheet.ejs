@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="/style.css">
+    <title>Balance Sheet - TechFix Solutions</title>
+</head>
+<body>
+    <%- include('partials/header') %>
+    <div class="container">
+        <div class="paper-sheet">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h2 style="margin:0; text-transform: uppercase;">TechFix Solutions</h2>
+                <h3 style="margin:5px 0;">Balance Sheet</h3>
+                <p style="margin:0; font-style: italic;">As of <%= new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %></p>
+            </div>
+
+            <table class="accounting-table no-border">
+                <tr class="ledger-header-row"><th colspan="2">ASSETS</th></tr>
+                <% let tA=0; assets.forEach(a => { tA+=a.rawBalance; %>
+                <tr>
+                    <td style="padding-left: 30px;"><%= a.name %></td>
+                    <td class="text-right">$<%= a.rawBalance.toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                </tr>
+                <% }) %>
+                <tr style="font-weight: bold;">
+                    <td>Total Assets</td>
+                    <td class="text-right" style="border-top: 1px solid black; border-bottom: 3px double black;">
+                        $<%= tA.toLocaleString(undefined, {minimumFractionDigits: 2}) %>
+                    </td>
+                </tr>
+
+                <tr><td colspan="2">&nbsp;</td></tr> <tr class="ledger-header-row"><th colspan="2">LIABILITIES</th></tr>
+                <% let tL=0; liabilities.forEach(l => { let v=Math.abs(l.rawBalance); tL+=v; %>
+                <tr>
+                    <td style="padding-left: 30px;"><%= l.name %></td>
+                    <td class="text-right">$<%= v.toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                </tr>
+                <% }) %>
+                <tr style="font-weight: bold;">
+                    <td>Total Liabilities</td>
+                    <td class="text-right" style="border-top: 1px solid black;">$<%= tL.toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                </tr>
+
+                <tr><td colspan="2">&nbsp;</td></tr> <tr class="ledger-header-row"><th colspan="2">OWNER'S EQUITY</th></tr>
+                <% 
+                    let tEq = 0; 
+                    equity.forEach(e => { 
+                        let v = Math.abs(e.rawBalance); 
+                        // If it's Capital, we add it; if it's Drawings, we subtract it
+                        if(e.name.toLowerCase().includes('drawings')) { tEq -= v; }
+                        else { tEq += v; }
+                %>
+                <tr>
+                    <td style="padding-left: 30px;"><%= e.name %> <%= e.name.toLowerCase().includes('drawings') ? '(Less)' : '' %></td>
+                    <td class="text-right"><%= e.name.toLowerCase().includes('drawings') ? '-' : '' %>$<%= v.toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                </tr>
+                <% }) %>
+                
+                <tr>
+                    <td style="padding-left: 30px;">Net Income (Added)</td>
+                    <td class="text-right">$<%= netIncome.toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                </tr>
+                <% tEq += netIncome; %>
+
+                <tr style="font-weight: bold;">
+                    <td>Total Owner's Equity</td>
+                    <td class="text-right" style="border-top: 1px solid black;">$<%= tEq.toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                </tr>
+
+                <tr><td colspan="2">&nbsp;</td></tr>
+
+                <tr style="font-weight: bold; font-size: 1.1rem; background-color: #f8f9fa;">
+                    <td>TOTAL LIABILITIES & OWNER'S EQUITY</td>
+                    <td class="text-right" style="border-top: 1px solid black; border-bottom: 3px double black;">
+                        $<%= (tL + tEq).toLocaleString(undefined, {minimumFractionDigits: 2}) %>
+                    </td>
+                </tr>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="/style.css">
+    <title>Statement of Financial Position</title>
+</head>
+<body>
+    <%- include('partials/header') %>
+    <div class="container">
+        <div class="paper-sheet">
+            <h2 class="text-center">10. Statement of Financial Position</h2>
+            <p class="text-center">As of <%= new Date().toLocaleDateString() %></p>
+            
+            <div class="ledger-header" style="margin-top:20px">Assets</div>
+            <table class="accounting-table">
+                <% let runningAssets = 0; %>
+                <% assets.forEach(a => { 
+                    let isContra = a.name.toLowerCase().includes('accumulated');
+                    let val = a.rawBalance;
+                    runningAssets += val; 
+                %>
+                <tr>
+                    <td><%= a.name %> <%= isContra ? '(Less)' : '' %></td>
+                    <td class="text-right">
+                        $<%= val.toLocaleString(undefined, {minimumFractionDigits: 2}) %>
+                    </td>
+                </tr>
+                <% }) %>
+                <tr style="font-weight: bold; background: #eee;">
+                    <td>Total Assets</td>
+                    <td class="text-right">$<%= runningAssets.toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                </tr>
+            </table>
+
+            <div class="ledger-header">Liabilities</div>
+            <table class="accounting-table">
+                <% let runningLiab = 0; %>
+                <% liabilities.forEach(l => { 
+                    let v = Math.abs(l.rawBalance); 
+                    runningLiab += v; 
+                %>
+                <tr>
+                    <td><%= l.name %></td>
+                    <td class="text-right">$<%= v.toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                </tr>
+                <% }) %>
+                <tr style="font-weight: bold; background: #eee;">
+                    <td>Total Liabilities</td>
+                    <td class="text-right">$<%= runningLiab.toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                </tr>
+            </table>
+
+            <div class="ledger-header">Equity</div>
+            <table class="accounting-table">
+                <% let runningEquity = 0; %>
+                <% equity.forEach(e => { 
+                    let isDrawings = e.name.toLowerCase().includes('drawings');
+                    let v = Math.abs(e.rawBalance); 
+                    
+                    // Logic: Subtract Drawings, Add others
+                    if (isDrawings) {
+                        runningEquity -= v;
+                    } else {
+                        runningEquity += v;
+                    }
+                %>
+                <tr>
+                    <td><%= e.name %> <%= isDrawings ? '(Less)' : '' %></td>
+                    <td class="text-right">
+                        <%= isDrawings ? '-' : '' %>$<%= v.toLocaleString(undefined, {minimumFractionDigits: 2}) %>
+                    </td>
+                </tr>
+                <% }) %>
+
+                <tr style="background-color: #f0fdf4;">
+                    <td>Net Income (Added)</td>
+                    <td class="text-right">$<%= netIncome.toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                </tr>
+                <% runningEquity += netIncome; %>
+
+                <tr style="font-weight: bold; background: #eee;">
+                    <td>Total Equity</td>
+                    <td class="text-right">$<%= runningEquity.toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                </tr>
+            </table>
+
+            <div style="margin-top: 30px; border: 2px solid black; padding: 15px; text-align: center; font-weight: bold; font-size: 1.2rem; background: #fff;">
+                Total Liabilities + Equity: $<%= (runningLiab + runningEquity).toLocaleString(undefined, {minimumFractionDigits: 2}) %>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <link rel="stylesheet" href="/style.css">
+    <title>Chart of Accounts</title>
+</head>
+<body>
+    <%- include('partials/header') %>
+    <div class="container">
+        <div class="paper-sheet">
+            <h2>Chart of Accounts</h2>
+            
+            <div style="background: #f4f4f4; padding: 20px; border-radius: 8px; margin-bottom: 25px; border: 1px solid #ccc;">
+                <h3 style="margin-top: 0;">+ Register New Account</h3>
+                <form action="/add-account" method="POST" style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 15px;">
+                    <input type="text" name="name" placeholder="Account Name (e.g., Computer Supplies)" required style="padding: 10px; border: 1px solid #999;">
+                    <select name="type" required style="padding: 10px; border: 1px solid #999;">
+                        <option value="Asset">Asset</option>
+                        <option value="Liability">Liability</option>
+                        <option value="Equity">Equity</option>
+                        <option value="Revenue">Revenue</option>
+                        <option value="Expense">Expense</option>
+                    </select>
+                    <button type="submit" style="background: #000; color: #fff; border: none; font-weight: bold; cursor: pointer;">Add Account</button>
+                </form>
+            </div>
+
+            <table class="accounting-table">
+                <thead>
+                    <tr>
+                        <th>No.</th>
+                        <th>Account Name</th>
+                        <th>Type</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% accounts.forEach((acc, index) => { %>
+                    <tr>
+                        <td class="text-center"><%= index + 101 %></td>
+                        <td><%= acc.name %></td>
+                        <td><%= acc.type %></td>
+                        <td class="text-center">
+                            <form action="/delete-account/<%= acc._id %>" method="POST" style="display:inline;">
+                                <button type="submit" onclick="return confirm('Delete this account? Ensure no journal entries are using it first.')" 
+                                        style="color: red; border: none; background: none; cursor: pointer; font-size: 12px;">
+                                    [Delete]
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

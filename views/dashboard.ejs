@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head><link rel="stylesheet" href="/style.css"><title>Dashboard</title></head>
+<body>
+    <%- include('partials/header') %>
+    <div class="container">
+        <h1>Financial Dashboard</h1>
+        <div class="paper-sheet">
+            <table class="accounting-table">
+                <tr><th>Metric</th><th>Amount</th></tr>
+                <tr><td>Total Assets</td><td class="text-right">$<%= totalAssets.toLocaleString() %></td></tr>
+                <tr><td>Total Liabilities</td><td class="text-right">$<%= totalLiabilities.toLocaleString() %></td></tr>
+                <tr><td>Total Equity</td><td class="text-right">$<%= totalEquity.toLocaleString() %></td></tr>
+                <tr><td>Total Revenue</td><td class="text-right">$<%= totalRevenue.toLocaleString() %></td></tr>
+                <tr><td>Total Expenses</td><td class="text-right">($<%= totalExpenses.toLocaleString() %>)</td></tr>
+                <tr class="bold" style="background:#eee"><td>Net Income</td><td class="text-right">$<%= netIncome.toLocaleString() %></td></tr>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

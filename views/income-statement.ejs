@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="stylesheet" href="/style.css">
+    <title>Income Statement - TechFix Solutions</title>
+</head>
+<body>
+    <%- include('partials/header') %>
+    
+    <% 
+        let totalRevenue = 0; rev.forEach(r => { totalRevenue += Math.abs(r.rawBalance); });
+        let totalExpenses = 0; exp.forEach(e => { totalExpenses += e.rawBalance; });
+        let netIncome = totalRevenue - totalExpenses;
+    %>
+
+    <div class="container">
+        <div class="paper-sheet">
+            <div style="text-align: center; margin-bottom: 30px;">
+                <h2 style="margin:0;">TECHFIX SOLUTIONS</h2>
+                <h3 style="margin:5px 0;">Income Statement</h3>
+                <p style="margin:0; font-style: italic;">For the Month Ended <%= new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) %></p>
+            </div>
+
+            <table class="accounting-table no-border">
+                <tr>
+                    <td colspan="2" style="font-weight: bold; text-decoration: underline;">Revenues:</td>
+                </tr>
+                <% rev.forEach(r => { %>
+                <tr>
+                    <td style="padding-left: 30px;"><%= r.name %></td>
+                    <td class="text-right">$<%= Math.abs(r.rawBalance).toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                </tr>
+                <% }) %>
+                <tr style="font-weight: bold;">
+                    <td>Total Revenues</td>
+                    <td class="text-right" style="border-top: 1px solid black;">$<%= totalRevenue.toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                </tr>
+
+                <tr><td colspan="2">&nbsp;</td></tr> <tr>
+                    <td colspan="2" style="font-weight: bold; text-decoration: underline;">Expenses:</td>
+                </tr>
+                <% exp.forEach(e => { %>
+                <tr>
+                    <td style="padding-left: 30px;"><%= e.name %></td>
+                    <td class="text-right">$<%= e.rawBalance.toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                </tr>
+                <% }) %>
+                <tr style="font-weight: bold;">
+                    <td>Total Expenses</td>
+                    <td class="text-right" style="border-top: 1px solid black;">$<%= totalExpenses.toLocaleString(undefined, {minimumFractionDigits: 2}) %></td>
+                </tr>
+
+                <tr><td colspan="2">&nbsp;</td></tr> <tr style="font-weight: bold; font-size: 1.2rem;">
+                    <td>Net Income</td>
+                    <td class="text-right" style="border-top: 1px solid black; border-bottom: 3px double black;">
+                        $<%= netIncome.toLocaleString(undefined, {minimumFractionDigits: 2}) %>
+                    </td>
+                </tr>
+            </table>
+
+            <div style="margin-top: 40px; font-size: 0.9rem; color: #666; font-style: italic;">
+                * This statement summarizes the "Recording" and "Classifying" activities of the accounting cycle.
+            </div>
+        </div>
+    </div>
+</body>
+</html>
